@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="350" viewBox="0 0 840 350" role="img" aria-label="Diagram Hierarki OOP Kendaraan">
+  <defs>
+    <linearGradient id="cardBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1a1b26"/>
+      <stop offset="100%" stop-color="#16161e"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7aa2f7"/>
+    </marker>
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#bb9af7"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="838" height="348" rx="14" fill="url(#cardBg)" stroke="#292e42" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <g font-family="'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace">
+    <text x="32" y="34" font-size="13" font-weight="700" fill="#7dcfff">HIERARKI INHERITANCE &amp; POLYMORPHISM</text>
+    <text x="808" y="34" text-anchor="end" font-size="11" fill="#565f89">kendaraan.py</text>
+    <line x1="28" y1="46" x2="812" y2="46" stroke="#292e42" stroke-width="1"/>
+  </g>
+
+  <!-- Connectors -->
+  <g fill="none" stroke="#7aa2f7" stroke-width="1.8" stroke-linejoin="round">
+    <path d="M 420 128 L 420 152"/>
+    <path d="M 155 152 L 685 152"/>
+    <path d="M 155 152 L 155 170" marker-end="url(#arrow)"/>
+    <path d="M 420 152 L 420 170" marker-end="url(#arrow)"/>
+    <path d="M 685 152 L 685 170" marker-end="url(#arrow)"/>
+  </g>
+  <!-- Multi-level connector Mobil -> MobilListrik -->
+  <path d="M 420 246 L 420 266" fill="none" stroke="#bb9af7" stroke-width="1.8" marker-end="url(#arrowPurple)"/>
+
+  <!-- Abstract Base Class: Kendaraan -->
+  <g transform="translate(230, 62)" font-family="'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace">
+    <rect width="380" height="66" rx="10" fill="#24283b" stroke="#7aa2f7" stroke-width="1.6"/>
+    <text x="190" y="21" text-anchor="middle" font-size="10.5" fill="#7dcfff">&lt;&lt;abstract&gt;&gt;</text>
+    <text x="190" y="40" text-anchor="middle" font-size="16" font-weight="700" fill="#c0caf5">Kendaraan(ABC)</text>
+    <text x="190" y="57" text-anchor="middle" font-size="10.5" fill="#a9b1d6">jenis() · tarif_per_jam() · slot_dibutuhkan() · hitung_biaya()</text>
+  </g>
+
+  <!-- Motor -->
+  <g transform="translate(45, 174)" font-family="'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace">
+    <rect width="220" height="72" rx="10" fill="#1f2335" stroke="#9ece6a" stroke-width="1.5"/>
+    <text x="110" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#9ece6a">Motor</text>
+    <text x="110" y="43" text-anchor="middle" font-size="11" fill="#c0caf5">Rp2.000 + Rp1.000/jam</text>
+    <text x="110" y="60" text-anchor="middle" font-size="10.5" fill="#565f89">1 slot parkir</text>
+  </g>
+
+  <!-- Mobil -->
+  <g transform="translate(310, 174)" font-family="'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace">
+    <rect width="220" height="72" rx="10" fill="#1f2335" stroke="#7aa2f7" stroke-width="1.5"/>
+    <text x="110" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#7aa2f7">Mobil</text>
+    <text x="110" y="43" text-anchor="middle" font-size="11" fill="#c0caf5">Rp5.000 + Rp3.000/jam</text>
+    <text x="110" y="60" text-anchor="middle" font-size="10.5" fill="#565f89">2 slot parkir</text>
+  </g>
+
+  <!-- Truk -->
+  <g transform="translate(575, 174)" font-family="'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace">
+    <rect width="220" height="72" rx="10" fill="#1f2335" stroke="#e0af68" stroke-width="1.5"/>
+    <text x="110" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#e0af68">Truk</text>
+    <text x="110" y="43" text-anchor="middle" font-size="11" fill="#c0caf5">Rp10.000/jam + sumbu</text>
+    <text x="110" y="60" text-anchor="middle" font-size="10.5" fill="#565f89">4 slot · +Rp2.500/sumbu</text>
+  </g>
+
+  <!-- MobilListrik (Multi-level Inheritance) -->
+  <g transform="translate(270, 270)" font-family="'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace">
+    <rect width="300" height="62" rx="10" fill="#24283b" stroke="#bb9af7" stroke-width="1.6"/>
+    <text x="150" y="22" text-anchor="middle" font-size="14.5" font-weight="700" fill="#bb9af7">MobilListrik(Mobil)</text>
+    <text x="150" y="40" text-anchor="middle" font-size="11" fill="#c0caf5">Multi-level Inheritance · Diskon -20% EV</text>
+    <text x="150" y="54" text-anchor="middle" font-size="10" fill="#565f89">override hitung_biaya() via super()</text>
+  </g>
+
+  <!-- Legend -->
+  <g transform="translate(45, 294)" font-family="'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace" font-size="10.5">
+    <rect x="0" y="0" width="12" height="12" rx="2" fill="#7aa2f7"/>
+    <text x="18" y="10" fill="#a9b1d6">Inheritance</text>
+    <rect x="0" y="20" width="12" height="12" rx="2" fill="#bb9af7"/>
+    <text x="18" y="30" fill="#a9b1d6">Multi-level</text>
+  </g>
+
+  <g transform="translate(600, 294)" font-family="'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace" font-size="10.5">
+    <text x="0" y="10" fill="#9ece6a">✓ Polymorphic call:</text>
+    <text x="0" y="28" fill="#7dcfff">k.hitung_biaya(durasi)</text>
+  </g>
+</svg>
