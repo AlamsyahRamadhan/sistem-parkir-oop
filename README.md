@@ -1,67 +1,118 @@
-<div align="center">
+# Sistem Parkir Kendaraan (OOP)
 
-  <img src="./assets/banner.svg" width="100%" alt="Sistem Parkir Kendaraan OOP Banner" />
+Implementasi sistem manajemen parkir kendaraan dengan **Python 3 murni** (tanpa dependensi eksternal) yang dirancang untuk mendemonstrasikan **abstraction**, **encapsulation**, **inheritance** (termasuk *multi-level inheritance*), dan **polymorphism** secara bersih serta lintas-platform.
 
-  <br />
-
-  <a href="https://github.com/AlamsyahRamadhan/sistem-parkir-oop/actions/workflows/ci.yml">
-    <img src="https://img.shields.io/github/actions/workflow/status/AlamsyahRamadhan/sistem-parkir-oop/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=c0caf5&label=CI%203%20OS&color=9ece6a&labelColor=16161e" alt="Cross-Platform CI" />
-  </a>
-  <img src="https://img.shields.io/badge/Python-3.10%2B-1a1b26?style=for-the-badge&logo=python&logoColor=7dcfff&labelColor=16161e" alt="Python 3.10+" />
-  <img src="https://img.shields.io/badge/Dependencies-Zero-1a1b26?style=for-the-badge&logo=checkmarx&logoColor=9ece6a&labelColor=16161e" alt="Zero Dependencies" />
-  <img src="https://img.shields.io/badge/Paradigm-OOP-1a1b26?style=for-the-badge&logo=stackblitz&logoColor=bb9af7&labelColor=16161e" alt="OOP" />
-
-  <p>
-    Implementasi <strong>Object-Oriented Programming (OOP)</strong> untuk sistem parkir kendaraan menggunakan <strong>Python 3 murni</strong> — tanpa library eksternal, langsung jalan di Windows, Linux, macOS, Android (Termux), maupun Google Colab.
-  </p>
-
-</div>
+[![CI](https://github.com/AlamsyahRamadhan/sistem-parkir-oop/actions/workflows/ci.yml/badge.svg?style=flat-square)](https://github.com/AlamsyahRamadhan/sistem-parkir-oop/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?style=flat-square&logo=python&logoColor=white)
+![License](https://img.shields.io/badge/license-MIT-4b5563?style=flat-square)
 
 ---
 
-## `~$ cat ~/architecture.svg`
+## Ringkasan Desain
 
-<div align="center">
-  <img src="./assets/architecture.svg" width="100%" alt="Diagram Hierarki OOP Kendaraan" />
-</div>
+Pendekatan utama pada proyek ini adalah memisahkan aturan tiap jenis kendaraan dari logika manajemen area parkir:
 
-<br />
+- **`Kendaraan(ABC)`** mendefinisikan antarmuka wajib (`jenis`, `tarif_per_jam`, `slot_dibutuhkan`, `hitung_biaya`) dan mengenkapsulasi identitas kendaraan melalui `@property` dengan validasi input.
+- **`Motor`**, **`Mobil`**, dan **`Truk`** mewarisi `Kendaraan` dengan aturan slot dan tarif masing-masing.
+- **`MobilListrik`** mewarisi `Mobil` (*multi-level inheritance*) dan menimpa `hitung_biaya()` menggunakan `super()` untuk menerapkan diskon kendaraan listrik sebesar 20%.
+- **`AreaParkir`** hanya berinteraksi dengan tipe abstrak `Kendaraan`. Saat check-out, `tiket.kendaraan.hitung_biaya(durasi)` dipanggil langsung secara polymorphic tanpa percabangan `if/elif isinstance(...)`.
 
-## `~$ cat ~/tarif.md`
+## Diagram Kelas
 
-| Jenis Kendaraan | Pewarisan (Inheritance) | Slot | Skema Tarif |
+```mermaid
+classDiagram
+    class Kendaraan {
+        <<abstract>>
+        #_plat_nomor: str
+        #_merk: str
+        #_warna: str
+        #_waktu_masuk: datetime
+        +jenis()* str
+        +tarif_per_jam()* int
+        +slot_dibutuhkan()* int
+        +hitung_biaya(durasi_jam)* int
+        +info_singkat() str
+    }
+
+    class Motor {
+        +TARIF_JAM_PERTAMA: int = 2000
+        +TARIF_JAM_BERIKUTNYA: int = 1000
+    }
+
+    class Mobil {
+        +TARIF_JAM_PERTAMA: int = 5000
+        +TARIF_JAM_BERIKUTNYA: int = 3000
+    }
+
+    class MobilListrik {
+        -_kapasitas_baterai_kwh: float
+        +DISKON_RAMAH_LINGKUNGAN: float = 0.20
+    }
+
+    class Truk {
+        -_jumlah_sumbu: int
+        +TARIF_DASAR_PER_JAM: int = 10000
+        +BIAYA_PER_SUMBU: int = 2500
+    }
+
+    class AreaParkir {
+        -_nama_area: str
+        -_total_slot: int
+        +masuk(kendaraan) TiketParkir
+        +keluar(plat_nomor, durasi_jam) TiketParkir
+        +cetak_struk(tiket) str
+        +total_pendapatan() int
+    }
+
+    Kendaraan <|-- Motor
+    Kendaraan <|-- Mobil
+    Mobil <|-- MobilListrik
+    Kendaraan <|-- Truk
+    AreaParkir o-- Kendaraan : mengelola
+```
+
+## Skema Tarif dan Kapasitas
+
+| Kendaraan | Pewarisan | Slot | Aturan Tarif |
 | :--- | :--- | :---: | :--- |
-| **Motor** | `Motor(Kendaraan)` | `1` | `Rp2.000` jam pertama + `Rp1.000`/jam berikutnya |
-| **Mobil** | `Mobil(Kendaraan)` | `2` | `Rp5.000` jam pertama + `Rp3.000`/jam berikutnya |
-| **Mobil Listrik** | `MobilListrik(Mobil)` | `2` | Tarif `Mobil` dengan **diskon -20%** insentif EV |
-| **Truk** | `Truk(Kendaraan)` | `4` | `Rp10.000`/jam + `Rp2.500`/jam per sumbu tambahan |
+| Motor | `Motor(Kendaraan)` | 1 | Rp2.000 jam pertama, Rp1.000/jam berikutnya |
+| Mobil | `Mobil(Kendaraan)` | 2 | Rp5.000 jam pertama, Rp3.000/jam berikutnya |
+| Mobil Listrik | `MobilListrik(Mobil)` | 2 | Tarif `Mobil` dengan diskon 20% |
+| Truk | `Truk(Kendaraan)` | 4 | Rp10.000/jam + Rp2.500/jam per sumbu tambahan |
 
-## `~$ cat ~/oop-concepts.md`
+Durasi parkir dibulatkan ke atas dengan tarif minimum 1 jam.
 
-- **Abstraction** — `Kendaraan(ABC)` menetapkan kontrak wajib: `jenis()`, `tarif_per_jam()`, `slot_dibutuhkan()`, `hitung_biaya()`.
-- **Encapsulation** — Atribut `_plat_nomor`, `_merk`, `_warna`, `_waktu_masuk` diproteksi dan diakses melalui `@property` dengan validasi input.
-- **Inheritance & Multi-level** — `Motor`, `Mobil`, `Truk` mewarisi `Kendaraan`; `MobilListrik` mewarisi `Mobil` dan memanfaatkan `super()`.
-- **Polymorphism** — `AreaParkir.keluar()` memanggil `tiket.kendaraan.hitung_biaya(durasi)` **tanpa `if/elif` cek tipe kendaraan**.
+## Menjalankan Program
 
-## `~$ ./run.sh` — Cara Menjalankan di Semua Device
+Prasyarat: **Python 3.10+** (tidak memerlukan `pip install`).
 
-Tidak perlu `pip install`. Cukup **Python 3.10+**.
+```bash
+git clone https://github.com/AlamsyahRamadhan/sistem-parkir-oop.git
+cd sistem-parkir-oop
+```
 
 | Platform | Perintah |
 | :--- | :--- |
-| **Windows** (PowerShell/CMD) | `git clone https://github.com/AlamsyahRamadhan/sistem-parkir-oop.git && cd sistem-parkir-oop && python main.py` |
-| **Linux / macOS** | `git clone https://github.com/AlamsyahRamadhan/sistem-parkir-oop.git && cd sistem-parkir-oop && python3 main.py` |
-| **Android (Termux)** | `pkg update && pkg install git python && git clone https://github.com/AlamsyahRamadhan/sistem-parkir-oop.git && cd sistem-parkir-oop && python main.py` |
+| Windows (PowerShell / CMD) | `python main.py` |
+| Linux / macOS | `python3 main.py` |
+| Android (Termux) | `pkg install git python && python main.py` |
 
-**Mode cepat tanpa input interaktif:**
+Opsi tambahan:
+
 ```bash
-python main.py --demo      # Simulasi otomatis Inheritance & Polymorphism
-python -m unittest -v      # Jalankan 9 unit test (stdlib)
+python3 main.py --demo     # Menjalankan simulasi otomatis tanpa input interaktif
+python3 -m unittest -v     # Menjalankan seluruh unit test
 ```
 
-## `~$ python3 main.py --demo`
+## Contoh Output (`--demo`)
 
 ```text
+1) Cek Inheritance:
+   - Motor          | isinstance(Kendaraan): True | isinstance(Mobil): False
+   - Mobil          | isinstance(Kendaraan): True | isinstance(Mobil): True
+   - Mobil Listrik  | isinstance(Kendaraan): True | isinstance(Mobil): True
+   - Truk           | isinstance(Kendaraan): True | isinstance(Mobil): False
+
 3) Simulasi Polymorphism (hitung biaya 3 jam tanpa if/elif):
    - Motor          (B 1234 XYZ) : Rp4.000
    - Mobil          (D 5678 ABC) : Rp11.000
@@ -81,23 +132,19 @@ python -m unittest -v      # Jalankan 9 unit test (stdlib)
 ==============================================
 ```
 
-## `~$ tree -L 2`
+## Struktur Repositori
 
 ```text
-sistem-parkir-oop/
-├── assets/
-│   ├── banner.svg           # Banner terminal Tokyo Night
-│   └── architecture.svg     # Diagram visual hierarki OOP
-├── .github/workflows/
-│   └── ci.yml               # Test otomatis Linux, Windows, macOS
-├── kendaraan.py             # Abstract class Kendaraan & subclass
-├── sistem_parkir.py         # TiketParkir & AreaParkir
-├── main.py                  # Menu CLI interaktif + flag --demo
-└── test_parkir.py           # Unit test (stdlib unittest)
+.
+├── .github/workflows/ci.yml   # Pengujian otomatis (Linux, Windows, macOS)
+├── kendaraan.py               # Abstract base class Kendaraan dan subclass
+├── sistem_parkir.py           # TiketParkir, AreaParkir, format struk
+├── main.py                    # CLI interaktif dan mode --demo
+├── test_parkir.py             # Unit test (stdlib unittest)
+├── pyproject.toml             # Metadata proyek Python
+└── LICENSE                    # Lisensi MIT
 ```
 
-<br />
+## Lisensi
 
-<div align="center">
-  <sub>Dibuat dengan Python 3 stdlib · Tema Tokyo Night · <code>exit 0</code></sub>
-</div>
+Dirilis di bawah lisensi [MIT](LICENSE).

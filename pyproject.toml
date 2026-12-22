@@ -1,0 +1,12 @@
+[project]
+name = "sistem-parkir-oop"
+version = "1.0.0"
+description = "Sistem parkir kendaraan berbasis OOP (Inheritance & Polymorphism) dengan Python 3 stdlib lintas-platform."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "Alamsyah Ramadhan" }]
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/AlamsyahRamadhan/sistem-parkir-oop"
